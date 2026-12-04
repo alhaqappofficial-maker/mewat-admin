@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1015">
+<title>Mewat Admin — Mewat Connect + QALIVO</title>
+<style>
+:root{--bg:#0b1015;--panel:#131a22;--panel2:#18212b;--ink:#e8edf2;--muted:#8d9bab;--line:#243040;--accent:#2dd4bf;--accent-ink:#04201c;
+--ok:#47cd89;--warn:#fbbf24;--bad:#f97066;--radius:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:0}
+a{color:var(--accent)}.muted{color:var(--muted)}.mono{font-family:var(--mono);font-size:12.5px}
+.boot{padding:48px 20px;text-align:center;color:var(--muted)}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800}
+.sp{flex:1}
+.who{font-size:12.5px;color:var(--muted);max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto}
+.tab,.sub{white-space:nowrap;text-decoration:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);font-size:14px;background:var(--panel)}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.subs{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto}
+.sub{padding:6px 12px;font-size:13px}.sub.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.pill{border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.pill.approved,.pill.on{background:#0e2e1f;color:var(--ok)}
+.pill.pending{background:#3a2d0a;color:var(--warn)}
+.pill.rejected,.pill.off{background:#3b1512;color:var(--bad)}
+button,.btn{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.5;pointer-events:none}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.danger{color:var(--bad)}
+input,select,textarea{font:inherit;font-size:14.5px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#0e141b;color:var(--ink)}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+textarea{min-height:90px;resize:vertical}input[type=file]{padding:7px;font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:5px}.dot.ok{background:var(--ok)}
+textarea.code{font-family:var(--mono);font-size:12.5px;min-height:240px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+label.f .hint{font-weight:400;color:var(--muted);font-size:12px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form .full{grid-column:1/-1}
+.thumb{width:52px;height:52px;border-radius:9px;object-fit:cover;background:var(--panel2);flex:none}
+.empty{text-align:center;color:var(--muted);padding:36px 12px}
+.err{color:var(--bad)}
+pre{background:#0e141b;border:1px solid var(--line);border-radius:9px;padding:10px;overflow:auto;font-size:12px;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(680px,94vw);max-height:92vh;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;width:min(440px,92vw)}
+.toast{background:#e8edf2;color:#0b1015;padding:10px 14px;border-radius:10px;font-size:14px;word-break:break-word}.toast.bad{background:var(--bad);color:#fff}
+.center{max-width:430px;margin:9vh auto;padding:0 16px}
+@media (max-width:640px){.form{grid-template-columns:1fr}main{padding:12px}.who{max-width:100%;order:3;flex-basis:100%;white-space:normal}}
+</style>
+</head>
+<body>
+<div id="boot" class="boot">Loading…</div>
+<div id="login" class="center" hidden></div>
+<div id="fail" class="center" hidden></div>
+<div id="app" hidden>
+  <header>
+    <div class="top">
+      <div class="brand"><span class="logo">M</span><span>Mewat Admin</span></div><div class="sp"></div>
+      <span class="who" id="who"></span><button id="signout">Sign out</button>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <nav class="subs" id="subs"></nav>
+  <main id="view"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toasts" role="status"></div>
+
+<script>
+// Diagnostic: agar neeche ka main script chala hi nahi (adhura paste / syntax error) ya atak gaya, to wajah yahan dikhegi.
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('boot');
+  if (b && !b.hidden) b.textContent = 'Script error: ' + (e.message || 'unknown') + (e.lineno ? ' (line ' + e.lineno + ')' : '') + ' — code adhura paste hua ho sakta hai.';
+});
+setTimeout(function () {
+  var b = document.getElementById('boot');
+  if (b && !b.hidden && /^Loading/.test(b.textContent)) b.textContent = 'Load nahi hua. Check: code poora paste hua? internet/VPN/ad-blocker? file file:// se khuli hai to http://localhost ya GitHub Pages se kholo.';
+}, 15000);
+</script>
+
+<script type="module">
+// ===================================================================== CONFIG
+const BUILD = 'two-project v2 · 2026-12-04';
+// =====================================================================
+// DO ALAG FIREBASE PROJECTS — har ek ka apna Auth, Firestore aur Storage (alag app instance).
+// Mewat Connect tab  -> sirf mewat-connect-community
+// QALIVO tab         -> sirf qalivo-audio
+// Ye public Web config hai (secret nahi). Admin SDK / service-account key yahan KABHI na daalein.
+// =====================================================================
+const PROJECTS = {
+  mewat: {
+    name: 'mewat', label: 'Mewat Connect',
+    ownerUid: 'khCUfdItxCgpAxQZiy2wu2ryMgG2',   // sirf is UID ka admin doc (central_admins) pehli baar khud ban jaata hai
+    cfg: {
+      apiKey: 'AIzaSyB6qjtZkTSZNnx2an59FXLq13sCHrYPH8w',   // wahi key jo Mewat Connect app mein chal rahi hai
+      authDomain: 'mewat-connect-community.firebaseapp.com',
+      // databaseURL: Mewat Connect Realtime Database use nahi karta, isliye diya nahi gaya.
+      projectId: 'mewat-connect-community',
+      storageBucket: 'mewat-connect-community.firebasestorage.app',
+      messagingSenderId: '46913709556',
+      appId: '1:46913709556:web:e0a57f568276b9104245a1',
+      measurementId: 'G-0XNNWZL0Z6',
+    },
+  },
+  qalivo: {
+    name: 'qalivo', label: 'QALIVO',
+    ownerUid: '',   // qalivo-audio ka apna Auth hai, UID alag hota hai: pehla admin document Console mein haath se banana hai (failure screen par UID dikhti hai)
+    cfg: {
+      apiKey: 'AIzaSyDnuSF7f4mYd3YAQ6D08pALsZFzEyGoO2o',
+      authDomain: 'qalivo-audio.firebaseapp.com',
+      databaseURL: 'https://qalivo-audio-default-rtdb.firebaseio.com',
+      projectId: 'qalivo-audio',
+      storageBucket: 'qalivo-audio.firebasestorage.app',
+      messagingSenderId: '56097966339',
+      appId: '1:56097966339:web:33e12240c44d7504fa4136',
+      measurementId: 'G-MKP893XJ6R',
+    },
+  },
+};
+const P = PROJECTS;
+const MEWAT_APP_ID = 'mewat_connect';
+const CATS = [['news', 'News'], ['jobs', 'Jobs'], ['education', 'Education'], ['business', 'Business'], ['events', 'Events'], ['help', 'Help'], ['community', 'Community']];
+const AREAS = ['Nuh', 'Punhana', 'Ferozepur Jhirka', 'Taoru', 'Nagina', 'Pingwan', 'Hathin', 'Tauru', 'Sohna', 'Other Locations'];
+const POST_STATUSES = ['pending', 'approved', 'rejected'];
+const DEFAULT_QCATS = [['hamd', 'Hamd', 1], ['naat', 'Naat', 2], ['quran', "Qur'an", 3]];
+const SUBS = {
+  mewat: [['posts', 'Posts'], ['apps', 'Apps'], ['appFields', 'App Fields']],
+  qalivo: [['tracks', 'Tracks'], ['categories', 'Categories'], ['config', 'Config']],
+};
+
+// ===================================================================== HELPERS
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const httpUrl = (u) => /^https?:\/\/\S+$/i.test(u || '');
+const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
+const msOf = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : typeof v === 'number' ? v : null);
+const fmtDate = (v) => { const t = msOf(v); return t ? new Date(t).toLocaleString() : '—'; };
+const errText = (e) => (e && e.code ? e.code + ': ' : '') + ((e && e.message) || String(e));
+const permHint = (e) => (e && e.code === 'permission-denied'
+  ? '\n→ Rules ye kaam allow nahi kar rahe. Mewat Connect mein posts/apps/appFields ka write sirf owner UID ko allowed hai; QALIVO ke liye qalivo-audio project mein central_admins/<uid> doc (active:true) aur rules chahiye.' : '');
+function toast(msg, bad) {
+  const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
+  $('#toasts').append(t); setTimeout(() => t.remove(), bad ? 9000 : 3200);
+}
+const fail = (e, what) => { console.error(e); toast((what ? what + ': ' : '') + errText(e) + permHint(e), true); };
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast('Copied.');
+}
+function openDlg(html, ready) {
+  const d = $('#dlg'); d.innerHTML = html; if (!d.open) d.showModal(); if (ready) ready(d);
+}
+const closeDlg = () => { const d = $('#dlg'); if (d.open) d.close(); };
+const fld = (name, label, val, o = {}) => {
+  const base = `name="${name}" ${o.req ? 'required' : ''} ${o.ro ? 'readonly' : ''} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}`;
+  let inner;
+  if (o.opts) inner = `<select ${base}>${o.opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  else if (o.area) inner = `<textarea ${base} rows="${o.rows || 4}">${esc(val)}</textarea>`;
+  else inner = `<input ${base} type="${o.type || 'text'}" value="${esc(val)}" autocomplete="off">`;
+  return `<label class="f ${o.full ? 'full' : ''}">${esc(label)}${inner}${o.hint ? `<span class="hint">${esc(o.hint)}</span>` : ''}</label>`;
+};
+const formData = (form) => Object.fromEntries([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]));
+const dlgForm = (title, fields, saveLabel = 'Save') => `<form id="df"><h2>${esc(title)}</h2><div class="form">${fields}</div>
+  <div class="row" style="margin-top:14px"><button class="primary" type="submit">${esc(saveLabel)}</button><button type="button" data-close>Cancel</button></div></form>`;
+
+// ===================================================================== FIREBASE
+const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+let F = {};
+async function loadFB() {
+  const [a, au, fs, st] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js'), import(FB + 'firebase-storage.js')]);
+  F = { ...a, ...au, ...fs, ...st };
+}
+// Har project ka apna alag instance: initializeApp(config, name) -> alag Auth / Firestore / Storage. Kuch bhi mix nahi hota.
+function initProject(p) {
+  p.app = F.initializeApp(p.cfg, p.name);
+  p.auth = F.getAuth(p.app); p.db = F.getFirestore(p.app); p.storage = F.getStorage(p.app);
+  p.user = null; p.admin = null; p.state = 'loading'; p.fail = null;
+  F.onAuthStateChanged(p.auth, (u) => {
+    p.user = u || null; p.admin = null; p.fail = null; p.state = u ? 'checking' : 'signedout';
+    if (u) checkAdmin(p); else renderIfCurrent(p);
+  });
+}
+const Dp = (p, ...seg) => F.doc(p.db, ...seg);
+const Cp = (p, ...seg) => F.collection(p.db, ...seg);
+const UPLOAD_MAX = 25 * 1024 * 1024;
+async function uploadFile(p, folder, file, kind) {
+  if (!file) throw new Error('File nahi chuni.');
+  if (file.size > UPLOAD_MAX) throw new Error('File 25 MB se badi hai.');
+  if (kind && !(file.type || '').startsWith(kind + '/')) throw new Error(`Sirf ${kind} file allowed hai.`);
+  const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+  const r = F.ref(p.storage, `${folder}/${Date.now()}-${safe}`);   // p.storage = sirf is project ka bucket
+  await withTimeout(F.uploadBytes(r, file, { contentType: file.type || undefined }), 120000, 'Upload time out (2 min).');
+  return F.getDownloadURL(r);
+}
+// URL field + (optional) file upload — upload usi project ke Storage mein jaata hai.
+const upField = (name, label, val, kind, pk, folder) => `<label class="f full">${esc(label)}
+  <input name="${name}" type="url" value="${esc(val)}" autocomplete="off" placeholder="https://… ya neeche se upload karein">
+  <input type="file" data-up="${name}" data-kind="${kind}" data-proj="${pk}" data-folder="${esc(folder)}" accept="${kind}/*">
+  <span class="hint" data-upst="${name}">Upload: ${esc(P[pk].cfg.storageBucket)}</span></label>`;
+function wireUploads(d) {
+  d.querySelectorAll('input[type=file][data-up]').forEach((inp) => {
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      const st = d.querySelector(`[data-upst="${inp.dataset.up}"]`), p = P[inp.dataset.proj];
+      st.textContent = 'Uploading…'; st.classList.remove('err'); inp.disabled = true;
+      try {
+        const url = await uploadFile(p, inp.dataset.folder, f, inp.dataset.kind);
+        d.querySelector(`input[name="${inp.dataset.up}"]`).value = url;
+        st.textContent = `Uploaded ✓ (${p.cfg.projectId})`;
+      } catch (e) {
+        st.textContent = 'Upload fail: ' + errText(e) + (e && e.code === 'storage/unauthorized' ? ' — ' + p.cfg.projectId + ' ke Storage rules mein admin_uploads/ ka write rule chahiye.' : '');
+        st.classList.add('err');
+      }
+      inp.disabled = false;
+    };
+  });
+}
+
+// Timestamp <-> JSON (generic editor mein dates kharab na hon)
+function toJ(v) {
+  if (v && typeof v.toMillis === 'function') return { __timestamp: new Date(v.toMillis()).toISOString() };
+  if (Array.isArray(v)) return v.map(toJ);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, toJ(x)]));
+  return v;
+}
+function fromJ(v) {
+  if (Array.isArray(v)) return v.map(fromJ);
+  if (v && typeof v === 'object') {
+    if (typeof v.__timestamp === 'string' && Object.keys(v).length === 1) return F.Timestamp.fromDate(new Date(v.__timestamp));
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fromJ(x)]));
+  }
+  return v;
+}
+async function listCol(p, name, max = 400) {
+  const s = await withTimeout(F.getDocs(F.query(Cp(p, name), F.limit(max))), 20000, 'Firestore se list nahi aayi (20s).');
+  return s.docs.map((d) => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (msOf(b.updatedAt) || msOf(b.createdAt) || 0) - (msOf(a.updatedAt) || msOf(a.createdAt) || 0));
+}
+
+// ===================================================================== PER-PROJECT SESSION (login + admin check)
+function show(which) {
+  for (const id of ['boot', 'login', 'fail', 'app']) $('#' + id).hidden = id !== which;
+}
+const curApp = () => route()[0];
+const renderIfCurrent = (p) => { if (!$('#app').hidden && curApp() === p.name) render(); else renderHeader(); };
+async function checkAdmin(p) {
+  const u = p.user;
+  try {
+    const ref = Dp(p, 'central_admins', u.uid);
+    let s = await withTimeout(F.getDoc(ref), 15000, `${p.cfg.projectId}: Firestore se jawab nahi aaya (15s). Firestore Database bana hai? Internet theek hai?`);
+    if (!s.exists() && p.ownerUid && u.uid === p.ownerUid) {
+      await F.setDoc(ref, { role: 'superadmin', active: true, email: u.email || '', createdAt: Date.now() });
+      s = await F.getDoc(ref);
+    }
+    if (p.user !== u) return;   // beech mein sign-out/switch ho gaya
+    if (!s.exists()) { p.state = 'failed'; p.fail = ['Admin document nahi mila', `[${p.cfg.projectId}] central_admins/${u.uid} exist nahi karta.\nEmail: ${u.email || '—'}`]; }
+    else if (s.data().active === false) { p.state = 'failed'; p.fail = ['Admin inactive hai', `[${p.cfg.projectId}] central_admins/${u.uid} mein active = false hai.`]; }
+    else { p.admin = s.data(); p.state = 'ready'; }
+  } catch (e) {
+    if (p.user !== u) return;
+    p.state = 'failed';
+    p.fail = [e && e.code === 'permission-denied' ? 'permission-denied' : 'Admin check fail', `${errText(e)}\nProject: ${p.cfg.projectId}\nPath: central_admins/${u.uid}\nIs project ke Firestore mein rules publish hue? (firestore rules file)`];
+  }
+  renderIfCurrent(p);
+}
+function sessionView(p) {
+  const v = $('#view'), other = Object.values(P).find((x) => x !== p && x.user);
+  if (p.state === 'loading' || p.state === 'checking') { v.innerHTML = `<div class="empty">${esc(p.label)}: admin check ho raha hai…</div>`; return; }
+  if (p.state === 'signedout') {
+    v.innerHTML = `<form class="card" id="lf" style="max-width:430px;margin:6vh auto"><h1>${esc(p.label)} — sign in</h1>
+      <div class="muted" style="margin:2px 0 12px;font-size:12px">Project: ${esc(p.cfg.projectId)} · ${esc(BUILD)}<br>Is project ke Authentication (Email/Password) wala account chahiye.</div>
+      <p class="err" id="lerr" style="white-space:pre-wrap"></p>
+      <label class="f">Email<input name="email" type="email" required autocomplete="username" value="${esc(other && other.user.email || '')}"></label>
+      <label class="f" style="margin-top:10px">Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="primary" style="margin-top:14px;width:100%;padding:11px">Sign in</button></form>`;
+    $('#lf').onsubmit = async (e) => {
+      e.preventDefault(); const fd = formData(e.target), btn = e.target.querySelector('button'); btn.disabled = true;
+      try { await F.signInWithEmailAndPassword(p.auth, fd.email, fd.password); }
+      catch (err) { $('#lerr').textContent = errText(err); btn.disabled = false; }
+    };
+    return;
+  }
+  const [title, detail] = p.fail || ['Error', ''], uid = p.user ? p.user.uid : '(login nahi hua)';
+  v.innerHTML = `<div class="card" style="max-width:520px;margin:5vh auto"><h1 class="err">${esc(title)}</h1><div class="muted" style="font-size:12px">${esc(p.label)} · ${esc(p.cfg.projectId)}</div>
+    <pre id="fdetail">${esc(detail)}</pre>
+    <p style="margin:10px 0 4px"><strong>Logged-in UID (${esc(p.cfg.projectId)}):</strong></p><pre id="fuid">${esc(uid)}</pre>
+    <div class="row"><button class="primary" id="cpuid">Copy UID</button><button id="cpall">Copy full error</button><button id="retry">Retry</button><button id="so">Sign out</button></div>
+    <p class="muted" style="font-size:13px;margin-top:14px">${esc(p.cfg.projectId)} ke Firebase Console mein <code>central_admins</code> collection → Document ID = upar wali UID → fields:
+    <code>role: "superadmin"</code>, <code>active: true</code>, <code>email: "…"</code>.</p></div>`;
+  $('#cpuid').onclick = () => copyText(uid);
+  $('#cpall').onclick = () => copyText(`${title}\n${detail}\nUID: ${uid}\nProject: ${p.cfg.projectId}\n${BUILD}`);
+  $('#retry').onclick = () => { p.state = 'checking'; p.fail = null; renderIfCurrent(p); checkAdmin(p); };
+  $('#so').onclick = () => F.signOut(p.auth);
+}
+function renderHeader() {
+  const cp = P[curApp()];
+  $('#who').innerHTML = Object.values(P).map((p) => `<span title="${esc(p.cfg.projectId)}"><span class="dot ${p.state === 'ready' ? 'ok' : ''}"></span>${esc(p.label)}: ${esc(p.user ? p.user.email || p.user.uid : 'sign in nahi')}</span>`).join(' &nbsp; ');
+  const so = $('#signout'); so.hidden = !cp.user; so.textContent = 'Sign out · ' + cp.label; so.onclick = () => F.signOut(cp.auth);
+}
+
+// ===================================================================== SHELL / ROUTER
+function startApp() {
+  show('app');
+  window.removeEventListener('hashchange', render); window.addEventListener('hashchange', render);
+  if (!location.hash.startsWith('#/')) location.hash = '#/mewat/posts'; else render();
+}
+const route = () => { const [, app, sub] = location.hash.split('/'); const a = SUBS[app] ? app : 'mewat'; return [a, (SUBS[a].find((s) => s[0] === sub) || SUBS[a][0])[0]]; };
+async function render() {
+  const [app, sub] = route(), p = P[app];
+  renderHeader();
+  $('#tabs').innerHTML = [['mewat', 'Mewat Connect'], ['qalivo', 'QALIVO']].map(([k, l]) => `<a class="tab ${k === app ? 'on' : ''}" href="#/${k}/${SUBS[k][0][0]}">${l}</a>`).join('');
+  $('#subs').innerHTML = SUBS[app].map(([k, l]) => `<a class="sub ${k === sub ? 'on' : ''}" href="#/${app}/${k}">${l}</a>`).join('');
+  if (p.state !== 'ready') return sessionView(p);
+  $('#view').innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    if (app === 'mewat' && sub === 'posts') await viewPosts();
+    else if (app === 'mewat') await viewGeneric(P.mewat, sub, sub === 'apps' ? 'apps' : 'appFields', 'Mewat Connect ka purana collection. Document ka poora JSON edit hota hai; naya document banate waqt purana overwrite nahi hota.');
+    else if (sub === 'tracks') await viewTracks();
+    else if (sub === 'categories') await viewQCats();
+    else await viewGeneric(P.qalivo, 'qalivo_config', 'qalivo_config', 'QALIVO ki settings (jaise app version, notice, links). Har document ek JSON object hai.');
+  } catch (e) {
+    $('#view').innerHTML = `<div class="card"><h2 class="err">Load nahi hua</h2><pre>${esc(errText(e) + permHint(e))}</pre><button id="rl">Retry</button></div>`;
+    $('#rl').onclick = render;
+  }
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeDlg(); });
+
+// ===================================================================== MEWAT CONNECT — POSTS
+const ui = { pStatus: '', pCat: '', pQ: '' };
+let postsCache = [];
+async function viewPosts() {
+  postsCache = await listCol(P.mewat, 'posts', 500);
+  const v = $('#view');
+  v.innerHTML = `<div class="bar"><button class="primary" id="newpost">+ New post</button>
+    <select id="fs" style="width:auto"><option value="">All status</option>${POST_STATUSES.map((s) => `<option ${ui.pStatus === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <select id="fc" style="width:auto"><option value="">All categories</option>${CATS.map(([k, l]) => `<option value="${k}" ${ui.pCat === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <input id="fq" type="search" placeholder="Search…" value="${esc(ui.pQ)}" style="flex:1;min-width:140px"><span class="muted" id="pcount"></span></div><div id="plist"></div>`;
+  $('#newpost').onclick = () => postForm(null);
+  $('#fs').onchange = (e) => { ui.pStatus = e.target.value; drawPosts(); };
+  $('#fc').onchange = (e) => { ui.pCat = e.target.value; drawPosts(); };
+  $('#fq').oninput = (e) => { ui.pQ = e.target.value; drawPosts(); };
+  drawPosts();
+}
+function drawPosts() {
+  const q = ui.pQ.trim().toLowerCase();
+  const list = postsCache.filter((p) => (!ui.pStatus || p.status === ui.pStatus) && (!ui.pCat || p.category === ui.pCat)
+    && (!q || [p.title, p.description, p.userName, p.area].some((x) => String(x || '').toLowerCase().includes(q))));
+  $('#pcount').textContent = list.length + ' / ' + postsCache.length;
+  $('#plist').innerHTML = list.length ? list.map((p) => `<article class="card"><div class="row between"><h3>${esc(p.title || '(no title)')}</h3><span class="pill ${esc(p.status)}">${esc(p.status || '—')}</span></div>
+    <div class="muted" style="font-size:13px;margin:3px 0">${esc(p.category || '—')} · ${esc(p.area || '—')} · ${esc(p.userName || '—')} · ${esc(fmtDate(p.createdAt))}${p.appId && p.appId !== MEWAT_APP_ID ? ' · appId: ' + esc(p.appId) : ''}</div>
+    ${p.imageUrl && httpUrl(p.imageUrl) ? `<img class="thumb" src="${esc(p.imageUrl)}" alt="" loading="lazy" style="float:right;margin-left:10px">` : ''}
+    <p style="margin:6px 0;font-size:14px">${esc(String(p.description || '').slice(0, 220))}${String(p.description || '').length > 220 ? '…' : ''}</p>
+    <div class="row" style="margin-top:8px">${p.status !== 'approved' ? `<button class="primary" data-pa="approved" data-id="${esc(p.id)}">Approve</button>` : ''}
+    ${p.status !== 'rejected' ? `<button data-pa="rejected" data-id="${esc(p.id)}">Reject</button>` : ''}
+    <button data-pe="${esc(p.id)}">Edit</button><button class="danger" data-pd="${esc(p.id)}">Delete</button></div></article>`).join('')
+    : '<div class="empty">Koi post nahi mila.</div>';
+  $('#plist').onclick = async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    try {
+      if (t.dataset.pa) { t.disabled = true; await F.updateDoc(Dp(P.mewat, 'posts', <!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1015">
+<title>Mewat Admin — Mewat Connect + QALIVO</title>
+<style>
+:root{--bg:#0b1015;--panel:#131a22;--panel2:#18212b;--ink:#e8edf2;--muted:#8d9bab;--line:#243040;--accent:#2dd4bf;--accent-ink:#04201c;
+--ok:#47cd89;--warn:#fbbf24;--bad:#f97066;--radius:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:0}
+a{color:var(--accent)}.muted{color:var(--muted)}.mono{font-family:var(--mono);font-size:12.5px}
+.boot{padding:48px 20px;text-align:center;color:var(--muted)}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800}
+.sp{flex:1}
+.who{font-size:12.5px;color:var(--muted);max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto}
+.tab,.sub{white-space:nowrap;text-decoration:none;padding:8px 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);font-size:14px;background:var(--panel)}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.subs{display:flex;gap:6px;padding:12px 16px 0;overflow-x:auto}
+.sub{padding:6px 12px;font-size:13px}.sub.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.pill{border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.pill.approved,.pill.on{background:#0e2e1f;color:var(--ok)}
+.pill.pending{background:#3a2d0a;color:var(--warn)}
+.pill.rejected,.pill.off{background:#3b1512;color:var(--bad)}
+button,.btn{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.5;pointer-events:none}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.danger{color:var(--bad)}
+input,select,textarea{font:inherit;font-size:14.5px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#0e141b;color:var(--ink)}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+textarea{min-height:90px;resize:vertical}input[type=file]{padding:7px;font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:5px}.dot.ok{background:var(--ok)}
+textarea.code{font-family:var(--mono);font-size:12.5px;min-height:240px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+label.f .hint{font-weight:400;color:var(--muted);font-size:12px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form .full{grid-column:1/-1}
+.thumb{width:52px;height:52px;border-radius:9px;object-fit:cover;background:var(--panel2);flex:none}
+.empty{text-align:center;color:var(--muted);padding:36px 12px}
+.err{color:var(--bad)}
+pre{background:#0e141b;border:1px solid var(--line);border-radius:9px;padding:10px;overflow:auto;font-size:12px;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(680px,94vw);max-height:92vh;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;width:min(440px,92vw)}
+.toast{background:#e8edf2;color:#0b1015;padding:10px 14px;border-radius:10px;font-size:14px;word-break:break-word}.toast.bad{background:var(--bad);color:#fff}
+.center{max-width:430px;margin:9vh auto;padding:0 16px}
+@media (max-width:640px){.form{grid-template-columns:1fr}main{padding:12px}.who{max-width:100%;order:3;flex-basis:100%;white-space:normal}}
+</style>
+</head>
+<body>
+<div id="boot" class="boot">Loading…</div>
+<div id="login" class="center" hidden></div>
+<div id="fail" class="center" hidden></div>
+<div id="app" hidden>
+  <header>
+    <div class="top">
+      <div class="brand"><span class="logo">M</span><span>Mewat Admin</span></div><div class="sp"></div>
+      <span class="who" id="who"></span><button id="signout">Sign out</button>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <nav class="subs" id="subs"></nav>
+  <main id="view"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toasts" role="status"></div>
+
+<script>
+// Diagnostic: agar neeche ka main script chala hi nahi (adhura paste / syntax error) ya atak gaya, to wajah yahan dikhegi.
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('boot');
+  if (b && !b.hidden) b.textContent = 'Script error: ' + (e.message || 'unknown') + (e.lineno ? ' (line ' + e.lineno + ')' : '') + ' — code adhura paste hua ho sakta hai.';
+});
+setTimeout(function () {
+  var b = document.getElementById('boot');
+  if (b && !b.hidden && /^Loading/.test(b.textContent)) b.textContent = 'Load nahi hua. Check: code poora paste hua? internet/VPN/ad-blocker? file file:// se khuli hai to http://localhost ya GitHub Pages se kholo.';
+}, 15000);
+</script>
+
+<script type="module">
+// ===================================================================== CONFIG
+const BUILD = 'two-project v2 · 2026-12-04';
+// =====================================================================
+// DO ALAG FIREBASE PROJECTS — har ek ka apna Auth, Firestore aur Storage (alag app instance).
+// Mewat Connect tab  -> sirf mewat-connect-community
+// QALIVO tab         -> sirf qalivo-audio
+// Ye public Web config hai (secret nahi). Admin SDK / service-account key yahan KABHI na daalein.
+// =====================================================================
+const PROJECTS = {
+  mewat: {
+    name: 'mewat', label: 'Mewat Connect',
+    ownerUid: 'khCUfdItxCgpAxQZiy2wu2ryMgG2',   // sirf is UID ka admin doc (central_admins) pehli baar khud ban jaata hai
+    cfg: {
+      apiKey: 'AIzaSyB6qjtZkTSZNnx2an59FXLq13sCHrYPH8w',   // wahi key jo Mewat Connect app mein chal rahi hai
+      authDomain: 'mewat-connect-community.firebaseapp.com',
+      // databaseURL: Mewat Connect Realtime Database use nahi karta, isliye diya nahi gaya.
+      projectId: 'mewat-connect-community',
+      storageBucket: 'mewat-connect-community.firebasestorage.app',
+      messagingSenderId: '46913709556',
+      appId: '1:46913709556:web:e0a57f568276b9104245a1',
+      measurementId: 'G-0XNNWZL0Z6',
+    },
+  },
+  qalivo: {
+    name: 'qalivo', label: 'QALIVO',
+    ownerUid: '',   // qalivo-audio ka apna Auth hai, UID alag hota hai: pehla admin document Console mein haath se banana hai (failure screen par UID dikhti hai)
+    cfg: {
+      apiKey: 'AIzaSyDnuSF7f4mYd3YAQ6D08pALsZFzEyGoO2o',
+      authDomain: 'qalivo-audio.firebaseapp.com',
+      databaseURL: 'https://qalivo-audio-default-rtdb.firebaseio.com',
+      projectId: 'qalivo-audio',
+      storageBucket: 'qalivo-audio.firebasestorage.app',
+      messagingSenderId: '56097966339',
+      appId: '1:56097966339:web:33e12240c44d7504fa4136',
+      measurementId: 'G-MKP893XJ6R',
+    },
+  },
+};
+const P = PROJECTS;
+const MEWAT_APP_ID = 'mewat_connect';
+const CATS = [['news', 'News'], ['jobs', 'Jobs'], ['education', 'Education'], ['business', 'Business'], ['events', 'Events'], ['help', 'Help'], ['community', 'Community']];
+const AREAS = ['Nuh', 'Punhana', 'Ferozepur Jhirka', 'Taoru', 'Nagina', 'Pingwan', 'Hathin', 'Tauru', 'Sohna', 'Other Locations'];
+const POST_STATUSES = ['pending', 'approved', 'rejected'];
+const DEFAULT_QCATS = [['hamd', 'Hamd', 1], ['naat', 'Naat', 2], ['quran', "Qur'an", 3]];
+const SUBS = {
+  mewat: [['posts', 'Posts'], ['apps', 'Apps'], ['appFields', 'App Fields']],
+  qalivo: [['tracks', 'Tracks'], ['categories', 'Categories'], ['config', 'Config']],
+};
+
+// ===================================================================== HELPERS
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const httpUrl = (u) => /^https?:\/\/\S+$/i.test(u || '');
+const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
+const msOf = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : typeof v === 'number' ? v : null);
+const fmtDate = (v) => { const t = msOf(v); return t ? new Date(t).toLocaleString() : '—'; };
+const errText = (e) => (e && e.code ? e.code + ': ' : '') + ((e && e.message) || String(e));
+const permHint = (e) => (e && e.code === 'permission-denied'
+  ? '\n→ Rules ye kaam allow nahi kar rahe. Mewat Connect mein posts/apps/appFields ka write sirf owner UID ko allowed hai; QALIVO ke liye qalivo-audio project mein central_admins/<uid> doc (active:true) aur rules chahiye.' : '');
+function toast(msg, bad) {
+  const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
+  $('#toasts').append(t); setTimeout(() => t.remove(), bad ? 9000 : 3200);
+}
+const fail = (e, what) => { console.error(e); toast((what ? what + ': ' : '') + errText(e) + permHint(e), true); };
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast('Copied.');
+}
+function openDlg(html, ready) {
+  const d = $('#dlg'); d.innerHTML = html; if (!d.open) d.showModal(); if (ready) ready(d);
+}
+const closeDlg = () => { const d = $('#dlg'); if (d.open) d.close(); };
+const fld = (name, label, val, o = {}) => {
+  const base = `name="${name}" ${o.req ? 'required' : ''} ${o.ro ? 'readonly' : ''} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}`;
+  let inner;
+  if (o.opts) inner = `<select ${base}>${o.opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  else if (o.area) inner = `<textarea ${base} rows="${o.rows || 4}">${esc(val)}</textarea>`;
+  else inner = `<input ${base} type="${o.type || 'text'}" value="${esc(val)}" autocomplete="off">`;
+  return `<label class="f ${o.full ? 'full' : ''}">${esc(label)}${inner}${o.hint ? `<span class="hint">${esc(o.hint)}</span>` : ''}</label>`;
+};
+const formData = (form) => Object.fromEntries([...new FormData(form).entries()].map(([k, v]) => [k, typeof v === 'string' ? v.trim() : v]));
+const dlgForm = (title, fields, saveLabel = 'Save') => `<form id="df"><h2>${esc(title)}</h2><div class="form">${fields}</div>
+  <div class="row" style="margin-top:14px"><button class="primary" type="submit">${esc(saveLabel)}</button><button type="button" data-close>Cancel</button></div></form>`;
+
+// ===================================================================== FIREBASE
+const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+let F = {};
+async function loadFB() {
+  const [a, au, fs, st] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js'), import(FB + 'firebase-storage.js')]);
+  F = { ...a, ...au, ...fs, ...st };
+}
+// Har project ka apna alag instance: initializeApp(config, name) -> alag Auth / Firestore / Storage. Kuch bhi mix nahi hota.
+function initProject(p) {
+  p.app = F.initializeApp(p.cfg, p.name);
+  p.auth = F.getAuth(p.app); p.db = F.getFirestore(p.app); p.storage = F.getStorage(p.app);
+  p.user = null; p.admin = null; p.state = 'loading'; p.fail = null;
+  F.onAuthStateChanged(p.auth, (u) => {
+    p.user = u || null; p.admin = null; p.fail = null; p.state = u ? 'checking' : 'signedout';
+    if (u) checkAdmin(p); else renderIfCurrent(p);
+  });
+}
+const Dp = (p, ...seg) => F.doc(p.db, ...seg);
+const Cp = (p, ...seg) => F.collection(p.db, ...seg);
+const UPLOAD_MAX = 25 * 1024 * 1024;
+async function uploadFile(p, folder, file, kind) {
+  if (!file) throw new Error('File nahi chuni.');
+  if (file.size > UPLOAD_MAX) throw new Error('File 25 MB se badi hai.');
+  if (kind && !(file.type || '').startsWith(kind + '/')) throw new Error(`Sirf ${kind} file allowed hai.`);
+  const safe = file.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+  const r = F.ref(p.storage, `${folder}/${Date.now()}-${safe}`);   // p.storage = sirf is project ka bucket
+  await withTimeout(F.uploadBytes(r, file, { contentType: file.type || undefined }), 120000, 'Upload time out (2 min).');
+  return F.getDownloadURL(r);
+}
+// URL field + (optional) file upload — upload usi project ke Storage mein jaata hai.
+const upField = (name, label, val, kind, pk, folder) => `<label class="f full">${esc(label)}
+  <input name="${name}" type="url" value="${esc(val)}" autocomplete="off" placeholder="https://… ya neeche se upload karein">
+  <input type="file" data-up="${name}" data-kind="${kind}" data-proj="${pk}" data-folder="${esc(folder)}" accept="${kind}/*">
+  <span class="hint" data-upst="${name}">Upload: ${esc(P[pk].cfg.storageBucket)}</span></label>`;
+function wireUploads(d) {
+  d.querySelectorAll('input[type=file][data-up]').forEach((inp) => {
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      const st = d.querySelector(`[data-upst="${inp.dataset.up}"]`), p = P[inp.dataset.proj];
+      st.textContent = 'Uploading…'; st.classList.remove('err'); inp.disabled = true;
+      try {
+        const url = await uploadFile(p, inp.dataset.folder, f, inp.dataset.kind);
+        d.querySelector(`input[name="${inp.dataset.up}"]`).value = url;
+        st.textContent = `Uploaded ✓ (${p.cfg.projectId})`;
+      } catch (e) {
+        st.textContent = 'Upload fail: ' + errText(e) + (e && e.code === 'storage/unauthorized' ? ' — ' + p.cfg.projectId + ' ke Storage rules mein admin_uploads/ ka write rule chahiye.' : '');
+        st.classList.add('err');
+      }
+      inp.disabled = false;
+    };
+  });
+}
+
+// Timestamp <-> JSON (generic editor mein dates kharab na hon)
+function toJ(v) {
+  if (v && typeof v.toMillis === 'function') return { __timestamp: new Date(v.toMillis()).toISOString() };
+  if (Array.isArray(v)) return v.map(toJ);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, toJ(x)]));
+  return v;
+}
+function fromJ(v) {
+  if (Array.isArray(v)) return v.map(fromJ);
+  if (v && typeof v === 'object') {
+    if (typeof v.__timestamp === 'string' && Object.keys(v).length === 1) return F.Timestamp.fromDate(new Date(v.__timestamp));
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fromJ(x)]));
+  }
+  return v;
+}
+async function listCol(p, name, max = 400) {
+  const s = await withTimeout(F.getDocs(F.query(Cp(p, name), F.limit(max))), 20000, 'Firestore se list nahi aayi (20s).');
+  return s.docs.map((d) => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (msOf(b.updatedAt) || msOf(b.createdAt) || 0) - (msOf(a.updatedAt) || msOf(a.createdAt) || 0));
+}
+
+// ===================================================================== PER-PROJECT SESSION (login + admin check)
+function show(which) {
+  for (const id of ['boot', 'login', 'fail', 'app']) $('#' + id).hidden = id !== which;
+}
+const curApp = () => route()[0];
+const renderIfCurrent = (p) => { if (!$('#app').hidden && curApp() === p.name) render(); else renderHeader(); };
+async function checkAdmin(p) {
+  const u = p.user;
+  try {
+    const ref = Dp(p, 'central_admins', u.uid);
+    let s = await withTimeout(F.getDoc(ref), 15000, `${p.cfg.projectId}: Firestore se jawab nahi aaya (15s). Firestore Database bana hai? Internet theek hai?`);
+    if (!s.exists() && p.ownerUid && u.uid === p.ownerUid) {
+      await F.setDoc(ref, { role: 'superadmin', active: true, email: u.email || '', createdAt: Date.now() });
+      s = await F.getDoc(ref);
+    }
+    if (p.user !== u) return;   // beech mein sign-out/switch ho gaya
+    if (!s.exists()) { p.state = 'failed'; p.fail = ['Admin document nahi mila', `[${p.cfg.projectId}] central_admins/${u.uid} exist nahi karta.\nEmail: ${u.email || '—'}`]; }
+    else if (s.data().active === false) { p.state = 'failed'; p.fail = ['Admin inactive hai', `[${p.cfg.projectId}] central_admins/${u.uid} mein active = false hai.`]; }
+    else { p.admin = s.data(); p.state = 'ready'; }
+  } catch (e) {
+    if (p.user !== u) return;
+    p.state = 'failed';
+    p.fail = [e && e.code === 'permission-denied' ? 'permission-denied' : 'Admin check fail', `${errText(e)}\nProject: ${p.cfg.projectId}\nPath: central_admins/${u.uid}\nIs project ke Firestore mein rules publish hue? (firestore rules file)`];
+  }
+  renderIfCurrent(p);
+}
+function sessionView(p) {
+  const v = $('#view'), other = Object.values(P).find((x) => x !== p && x.user);
+  if (p.state === 'loading' || p.state === 'checking') { v.innerHTML = `<div class="empty">${esc(p.label)}: admin check ho raha hai…</div>`; return; }
+  if (p.state === 'signedout') {
+    v.innerHTML = `<form class="card" id="lf" style="max-width:430px;margin:6vh auto"><h1>${esc(p.label)} — sign in</h1>
+      <div class="muted" style="margin:2px 0 12px;font-size:12px">Project: ${esc(p.cfg.projectId)} · ${esc(BUILD)}<br>Is project ke Authentication (Email/Password) wala account chahiye.</div>
+      <p class="err" id="lerr" style="white-space:pre-wrap"></p>
+      <label class="f">Email<input name="email" type="email" required autocomplete="username" value="${esc(other && other.user.email || '')}"></label>
+      <label class="f" style="margin-top:10px">Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="primary" style="margin-top:14px;width:100%;padding:11px">Sign in</button></form>`;
+    $('#lf').onsubmit = async (e) => {
+      e.preventDefault(); const fd = formData(e.target), btn = e.target.querySelector('button'); btn.disabled = true;
+      try { await F.signInWithEmailAndPassword(p.auth, fd.email, fd.password); }
+      catch (err) { $('#lerr').textContent = errText(err); btn.disabled = false; }
+    };
+    return;
+  }
+  const [title, detail] = p.fail || ['Error', ''], uid = p.user ? p.user.uid : '(login nahi hua)';
+  v.innerHTML = `<div class="card" style="max-width:520px;margin:5vh auto"><h1 class="err">${esc(title)}</h1><div class="muted" style="font-size:12px">${esc(p.label)} · ${esc(p.cfg.projectId)}</div>
+    <pre id="fdetail">${esc(detail)}</pre>
+    <p style="margin:10px 0 4px"><strong>Logged-in UID (${esc(p.cfg.projectId)}):</strong></p><pre id="fuid">${esc(uid)}</pre>
+    <div class="row"><button class="primary" id="cpuid">Copy UID</button><button id="cpall">Copy full error</button><button id="retry">Retry</button><button id="so">Sign out</button></div>
+    <p class="muted" style="font-size:13px;margin-top:14px">${esc(p.cfg.projectId)} ke Firebase Console mein <code>central_admins</code> collection → Document ID = upar wali UID → fields:
+    <code>role: "superadmin"</code>, <code>active: true</code>, <code>email: "…"</code>.</p></div>`;
+  $('#cpuid').onclick = () => copyText(uid);
+  $('#cpall').onclick = () => copyText(`${title}\n${detail}\nUID: ${uid}\nProject: ${p.cfg.projectId}\n${BUILD}`);
+  $('#retry').onclick = () => { p.state = 'checking'; p.fail = null; renderIfCurrent(p); checkAdmin(p); };
+  $('#so').onclick = () => F.signOut(p.auth);
+}
+function renderHeader() {
+  const cp = P[curApp()];
+  $('#who').innerHTML = Object.values(P).map((p) => `<span title="${esc(p.cfg.projectId)}"><span class="dot ${p.state === 'ready' ? 'ok' : ''}"></span>${esc(p.label)}: ${esc(p.user ? p.user.email || p.user.uid : 'sign in nahi')}</span>`).join(' &nbsp; ');
+  const so = $('#signout'); so.hidden = !cp.user; so.textContent = 'Sign out · ' + cp.label; so.onclick = () => F.signOut(cp.auth);
+}
+
+// ===================================================================== SHELL / ROUTER
+function startApp() {
+  show('app');
+  window.removeEventListener('hashchange', render); window.addEventListener('hashchange', render);
+  if (!location.hash.startsWith('#/')) location.hash = '#/mewat/posts'; else render();
+}
+const route = () => { const [, app, sub] = location.hash.split('/'); const a = SUBS[app] ? app : 'mewat'; return [a, (SUBS[a].find((s) => s[0] === sub) || SUBS[a][0])[0]]; };
+async function render() {
+  const [app, sub] = route(), p = P[app];
+  renderHeader();
+  $('#tabs').innerHTML = [['mewat', 'Mewat Connect'], ['qalivo', 'QALIVO']].map(([k, l]) => `<a class="tab ${k === app ? 'on' : ''}" href="#/${k}/${SUBS[k][0][0]}">${l}</a>`).join('');
+  $('#subs').innerHTML = SUBS[app].map(([k, l]) => `<a class="sub ${k === sub ? 'on' : ''}" href="#/${app}/${k}">${l}</a>`).join('');
+  if (p.state !== 'ready') return sessionView(p);
+  $('#view').innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    if (app === 'mewat' && sub === 'posts') await viewPosts();
+    else if (app === 'mewat') await viewGeneric(P.mewat, sub, sub === 'apps' ? 'apps' : 'appFields', 'Mewat Connect ka purana collection. Document ka poora JSON edit hota hai; naya document banate waqt purana overwrite nahi hota.');
+    else if (sub === 'tracks') await viewTracks();
+    else if (sub === 'categories') await viewQCats();
+    else await viewGeneric(P.qalivo, 'qalivo_config', 'qalivo_config', 'QALIVO ki settings (jaise app version, notice, links). Har document ek JSON object hai.');
+  } catch (e) {
+    $('#view').innerHTML = `<div class="card"><h2 class="err">Load nahi hua</h2><pre>${esc(errText(e) + permHint(e))}</pre><button id="rl">Retry</button></div>`;
+    $('#rl').onclick = render;
+  }
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeDlg(); });
+
+// ===================================================================== MEWAT CONNECT — POSTS
+const ui = { pStatus: '', pCat: '', pQ: '' };
+let postsCache = [];
+async function viewPosts() {
+  postsCache = await listCol(P.mewat, 'posts', 500);
+  const v = $('#view');
+  v.innerHTML = `<div class="bar"><button class="primary" id="newpost">+ New post</button>
+    <select id="fs" style="width:auto"><option value="">All status</option>${POST_STATUSES.map((s) => `<option ${ui.pStatus === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <select id="fc" style="width:auto"><option value="">All categories</option>${CATS.map(([k, l]) => `<option value="${k}" ${ui.pCat === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <input id="fq" type="search" placeholder="Search…" value="${esc(ui.pQ)}" style="flex:1;min-width:140px"><span class="muted" id="pcount"></span></div><div id="plist"></div>`;
+  $('#newpost').onclick = () => postForm(null);
+  $('#fs').onchange = (e) => { ui.pStatus = e.target.value; drawPosts(); };
+  $('#fc').onchange = (e) => { ui.pCat = e.target.value; drawPosts(); };
+  $('#fq').oninput = (e) => { ui.pQ = e.target.value; drawPosts(); };
+  drawPosts();
+}
+function drawPosts() {
+  const q = ui.pQ.trim().toLowerCase();
+  const list = postsCache.filter((p) => (!ui.pStatus || p.status === ui.pStatus) && (!ui.pCat || p.category === ui.pCat)
+    && (!q || [p.title, p.description, p.userName, p.area].some((x) => String(x || '').toLowerCase().includes(q))));
+  $('#pcount').textContent = list.length + ' / ' + postsCache.length;
+  $('#plist').innerHTML = list.length ? list.map((p) => `<article class="card"><div class="row between"><h3>${esc(p.title || '(no title)')}</h3><span class="pill ${esc(p.status)}">${esc(p.status || '—')}</span></div>
+    <div class="muted" style="font-size:13px;margin:3px 0">${esc(p.category || '—')} · ${esc(p.area || '—')} · ${esc(p.userName || '—')} · ${esc(fmtDate(p.createdAt))}${p.appId && p.appId !== MEWAT_APP_ID ? ' · appId: ' + esc(p.appId) : ''}</div>
+    ${p.imageUrl && httpUrl(p.imageUrl) ? `<img class="thumb" src="${esc(p.imageUrl)}" alt="" loading="lazy" style="float:right;margin-left:10px">` : ''}
+    <p style="margin:6px 0;font-size:14px">${esc(String(p.description || '').slice(0, 220))}${String(p.description || '').length > 220 ? '…' : ''}</p>
+    <div class="row" style="margin-top:8px">${p.status !== 'approved' ? `<button class="primary" data-pa="approved" data-id="${esc(p.id)}">Approve</button>` : ''}
+    ${p.status !== 'rejected' ? `<button data-pa="rejected" data-id="${esc(p.id)}">Reject</button>` : ''}
+    <button data-pe="${esc(p.id)}">Edit</button><button class="danger" data-pd="${esc(p.id)}">Delete</button></div></article>`).join('')
+    : '<div class="empty">Koi post nahi mila.</div>';
+  $('#plist').onclick = async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    try {
+      if (t.dataset.pa) { t.disabled = true; await F.updateDoc(Dp(P.mewat, 'posts', t.dataset.id), { status: t.dataset.pa, updatedAt: F.serverTimestamp() }); toast('Status: ' + t.dataset.pa); await viewPosts(); }
+      else if (t.dataset.pe) postForm(postsCache.find((p) => p.id === t.dataset.pe));
+      else if (t.dataset.pd && confirm('Ye post permanently delete karein?')) { await F.deleteDoc(Dp(P.mewat, 'posts', t.dataset.pd)); toast('Deleted.'); await viewPosts(); }
+    } catch (err) { fail(err); t.disabled = false; }
+  };
+}
+function postForm(p) {
+  const v = p || { status: 'approved', category: 'news', area: AREAS[0] };
+  openDlg(dlgForm(p ? 'Edit post' : 'New post', [
+    fld('title', 'Title', v.title || '', { req: true, full: true }),
+    fld('description', 'Description', v.description || '', { area: true, rows: 6, full: true, req: true }),
+    fld('category', 'Category', v.category, { opts: CATS }),
+    fld('area', 'Location', v.area, { opts: AREAS.map((a) => [a, a]) }),
+    fld('status', 'Status', v.status, { opts: POST_STATUSES.map((s) => [s, s]) }),
+    upField('imageUrl', 'Image (URL ya upload)', v.imageUrl || '', 'image', 'mewat', 'admin_uploads/posts'),
+  ].join('')), (d) => {
+    wireUploads(d);
+    $('#df', d).onsubmit = async (e) => {
+      e.preventDefault(); const f = formData(e.target);
+      if (f.title.length < 3) return toast('Title kam se kam 3 characters.', true);
+      if (f.imageUrl && !/^https:\/\/\S+$/.test(f.imageUrl)) return toast('Image URL https:// se shuru hona chahiye.', true);
+      const btn = e.target.querySelector('.primary'); btn.disabled = true;
+      try {
+        const data = { title: f.title, description: f.description, category: f.category, area: f.area, status: f.status, imageUrl: f.imageUrl, updatedAt: F.serverTimestamp() };
+        if (p) await F.updateDoc(Dp(P.mewat, 'posts', p.id), data);
+        else await F.addDoc(Cp(P.mewat, 'posts'), { ...data, appId: MEWAT_APP_ID, userId: P.mewat.user.uid, userName: 'Admin', userPhoto: '', createdAt: F.serverTimestamp() });
+        closeDlg(); toast('Saved.'); await viewPosts();
+      } catch (err) { fail(err); btn.disabled = false; }
+    };
+  });
+}
+
+// ===================================================================== GENERIC DOCUMENT MANAGER (apps, appFields, qalivo_config)
+async function viewGeneric(p, colName, title, hint) {
+  const items = await listCol(p, colName, 300);
+  const v = $('#view');
+  v.innerHTML = `<div class="bar"><button class="primary" id="gadd">+ Add document</button><span class="muted">${items.length} documents · <code>${esc(colName)}</code></span></div>
+    <p class="muted" style="font-size:13px;margin-top:-4px">${esc(hint)}</p><div id="glist"></div>`;
+  $('#glist').innerHTML = items.length ? items.map((d) => {
+    const { id, ...rest } = d, js = JSON.stringify(toJ(rest), null, 1);
+    return `<article class="card"><div class="row between"><h3 class="mono">${esc(id)}</h3><div class="row"><button data-ge="${esc(id)}">Edit</button><button class="danger" data-gd="${esc(id)}">Delete</button></div></div>
+      <pre>${esc(js.length > 400 ? js.slice(0, 400) + '\n…' : js)}</pre></article>`;
+  }).join('') : '<div class="empty">Is collection mein abhi koi document nahi.</div>';
+  $('#gadd').onclick = () => genericForm(p, colName, null);
+  $('#glist').onclick = async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.ge) { const d = items.find((x) => x.id === t.dataset.ge); genericForm(p, colName, d); }
+    else if (t.dataset.gd && confirm(`"${t.dataset.gd}" permanently delete karein?`)) {
+      try { await F.deleteDoc(Dp(p, colName, t.dataset.gd)); toast('Deleted.'); await render(); } catch (err) { fail(err); }
+    }
+  };
+}
+function genericForm(p, colName, d) {
+  const { id, ...rest } = d || { id: '' };
+  openDlg(dlgForm(d ? 'Edit ' + id : 'New document in ' + colName, [
+    fld('docId', 'Document ID', id, { ro: !!d, full: true, ph: 'khaali chhodo = auto ID', hint: d ? 'ID badli nahi ja sakti.' : 'Sirf letters, numbers, _ aur -' }),
+    `<label class="f full">JSON (poora document)<textarea class="code" name="json" spellcheck="false">${esc(d ? JSON.stringify(toJ(rest), null, 2) : '{\n  \n}')}</textarea>
+      <span class="hint">Date ke liye: {"__timestamp": "2026-12-03T10:00:00Z"}. Save par ye document poori tarah replace hota hai.</span></label>`,
+  ].join(''), 'Save'), (dlg) => {
+    $('#df', dlg).onsubmit = async (e) => {
+      e.preventDefault(); const f = formData(e.target); let obj;
+      try { obj = JSON.parse(f.json); if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('JSON ek object hona chahiye { ... }'); }
+      catch (err) { return toast('JSON galat hai: ' + err.message, true); }
+      if (!d && f.docId && !/^[A-Za-z0-9_-]{1,100}$/.test(f.docId)) return toast('ID mein sirf letters, numbers, _ aur - allowed.', true);
+      const btn = e.target.querySelector('.primary'); btn.disabled = true;
+      try {
+        const data = fromJ(obj);
+        if (d) await F.setDoc(Dp(p, colName, d.id), data);
+        else if (f.docId) {
+          if ((await F.getDoc(Dp(p, colName, f.docId))).exists()) { btn.disabled = false; return toast('Is ID ka document pehle se hai — overwrite nahi kiya.', true); }
+          await F.setDoc(Dp(p, colName, f.docId), data);
+        } else await F.addDoc(Cp(p, colName), data);
+        closeDlg(); toast('Saved.'); await render();
+      } catch (err) { fail(err); btn.disabled = false; }
+    };
+  });
+}
+
+// ===================================================================== QALIVO — CATEGORIES
+const QCOL = { tracks: 'qalivo_tracks', cats: 'qalivo_categories' };
+async function qcats() {
+  const l = await listCol(P.qalivo, QCOL.cats, 100);
+  return l.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+}
+async function viewQCats() {
+  const items = await qcats(), v = $('#view');
+  v.innerHTML = `<div class="bar"><button class="primary" id="cadd">+ Add category</button>
+    ${items.length ? '' : '<button id="cdef">Add default (hamd, naat, quran)</button>'}<span class="muted">${items.length} categories</span></div><div id="clist"></div>`;
+  $('#clist').innerHTML = items.length ? items.map((c) => `<article class="card row between"><div><h3>${esc(c.name || c.id)} <span class="mono muted">(${esc(c.id)})</span></h3>
+    <span class="muted" style="font-size:13px">order ${esc(c.order ?? 0)}</span></div>
+    <div class="row"><span class="pill ${c.active === false ? 'off' : 'on'}">${c.active === false ? 'inactive' : 'active'}</span>
+    <button data-ce="${esc(c.id)}">Edit</button><button class="danger" data-cd="${esc(c.id)}">Delete</button></div></article>`).join('')
+    : '<div class="empty">Koi category nahi. App ke liye hamd / naat / quran ke key use hote hain.</div>';
+  $('#cadd').onclick = () => qcatForm(null);
+  if ($('#cdef')) $('#cdef').onclick = async () => {
+    try { for (const [k, n, o] of DEFAULT_QCATS) { if (!(await F.getDoc(Dp(P.qalivo, QCOL.cats, k))).exists()) await F.setDoc(Dp(P.qalivo, QCOL.cats, k), { name: n, order: o, active: true, updatedAt: F.serverTimestamp() }); } toast('Default categories bani.'); await render(); }
+    catch (err) { fail(err); }
+  };
+  $('#clist').onclick = async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.ce) qcatForm(items.find((c) => c.id === t.dataset.ce));
+    else if (t.dataset.cd && confirm('Category delete karein? (Is category ke tracks delete nahi hote.)')) {
+      try { await F.deleteDoc(Dp(P.qalivo, QCOL.cats, t.dataset.cd)); toast('Deleted.'); await render(); } catch (err) { fail(err); }
+    }
+  };
+}
+function qcatForm(c) {
+  openDlg(dlgForm(c ? 'Edit category' : 'New category', [
+    fld('key', 'Key (ID)', c ? c.id : '', { ro: !!c, req: true, ph: 'naat', hint: 'Chhote letters/numbers/_ — ye track ki category value banti hai. Baad mein badli nahi jaati.' }),
+    fld('name', 'Name', c ? c.name || '' : '', { req: true }),
+    fld('order', 'Order', c ? c.order ?? 0 : 0, { type: 'number' }),
+    `<label class="f"><span>Active</span><input type="checkbox" name="active" ${!c || c.active !== false ? 'checked' : ''}></label>`,
+  ].join('')), (d) => {
+    $('#df', d).onsubmit = async (e) => {
+      e.preventDefault(); const f = formData(e.target), key = c ? c.id : f.key.toLowerCase();
+      if (!/^[a-z0-9_-]{2,40}$/.test(key)) return toast('Key: 2–40 chhote letters/numbers/_/-', true);
+      const btn = e.target.querySelector('.primary'); btn.disabled = true;
+      try {
+        if (!c && (await F.getDoc(Dp(P.qalivo, QCOL.cats, key))).exists()) { btn.disabled = false; return toast('Ye key pehle se hai.', true); }
+        await F.setDoc(Dp(P.qalivo, QCOL.cats, key), { name: f.name, order: Number(f.order) || 0, active: e.target.active.checked, updatedAt: F.serverTimestamp() }, { merge: true });
+        closeDlg(); toast('Saved.'); await render();
+      } catch (err) { fail(err); btn.disabled = false; }
+    };
+  });
+}
+
+// ===================================================================== QALIVO — TRACKS
+let tracksCache = [], catsCache = [];
+const SRC_FIELDS = ['audioUrl', 'githubRawUrl', 'driveLink', 'driveFileId'];
+async function viewTracks() {
+  [tracksCache, catsCache] = await Promise.all([listCol(P.qalivo, QCOL.tracks, 500), qcats()]);
+  const v = $('#view');
+  v.innerHTML = `<div class="bar"><button class="primary" id="tadd">+ Add track</button><button id="texp">Export JSON (GitHub)</button>
+    <select id="tc" style="width:auto"><option value="">All categories</option>${catOptions().map(([k, l]) => `<option value="${esc(k)}" ${ui.tCat === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    <select id="ta" style="width:auto"><option value="">Active + inactive</option><option value="1" ${ui.tAct === '1' ? 'selected' : ''}>Active</option><option value="0" ${ui.tAct === '0' ? 'selected' : ''}>Inactive</option></select>
+    <input id="tq" type="search" placeholder="Search title / artist…" value="${esc(ui.tQ || '')}" style="flex:1;min-width:140px"><span class="muted" id="tcount"></span></div><div id="tlist"></div>`;
+  $('#tadd').onclick = () => trackForm(null);
+  $('#texp').onclick = exportTracks;
+  $('#tc').onchange = (e) => { ui.tCat = e.target.value; drawTracks(); };
+  $('#ta').onchange = (e) => { ui.tAct = e.target.value; drawTracks(); };
+  $('#tq').oninput = (e) => { ui.tQ = e.target.value; drawTracks(); };
+  drawTracks();
+}
+const catOptions = () => (catsCache.length ? catsCache.filter((c) => c.active !== false).map((c) => [c.id, c.name || c.id]) : DEFAULT_QCATS.map(([k, n]) => [k, n]));
+const isActive = (t) => t.active !== false && (!t.status || t.status === 'approved');
+function drawTracks() {
+  const q = (ui.tQ || '').trim().toLowerCase();
+  const list = tracksCache.filter((t) => (!ui.tCat || t.category === ui.tCat) && (!ui.tAct || (ui.tAct === '1') === isActive(t))
+    && (!q || [t.title, t.artist, t.id].some((x) => String(x || '').toLowerCase().includes(q))));
+  $('#tcount').textContent = list.length + ' / ' + tracksCache.length;
+  $('#tlist').innerHTML = list.length ? list.map((t) => `<article class="card row" style="flex-wrap:nowrap;align-items:flex-start">
+    ${t.thumbnailUrl && httpUrl(t.thumbnailUrl) ? `<img class="thumb" src="${esc(t.thumbnailUrl)}" alt="" loading="lazy">` : '<div class="thumb" style="display:grid;place-items:center;font-size:22px">♪</div>'}
+    <div style="flex:1;min-width:0"><div class="row between"><h3>${esc(t.title || '(no title)')}</h3><span class="pill ${isActive(t) ? 'on' : 'off'}">${isActive(t) ? 'active' : 'inactive'}</span></div>
+      <div class="muted" style="font-size:13px">${esc(t.artist || '—')} · ${esc(t.category || '—')} · <span class="mono">${esc(t.id)}</span> · ${SRC_FIELDS.filter((k) => t[k]).length} source</div>
+      <div class="row" style="margin-top:8px"><button data-ta="${esc(t.id)}">${isActive(t) ? 'Disable' : 'Enable'}</button><button data-te="${esc(t.id)}">Edit</button><button class="danger" data-td="${esc(t.id)}">Delete</button></div></div></article>`).join('')
+    : '<div class="empty">Koi track nahi mila.</div>';
+  $('#tlist').onclick = async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    try {
+      if (b.dataset.ta) { const t = tracksCache.find((x) => x.id === b.dataset.ta), on = !isActive(t); b.disabled = true;
+        await F.updateDoc(Dp(P.qalivo, QCOL.tracks, t.id), { active: on, status: on ? 'approved' : 'disabled', updatedAt: F.serverTimestamp() }); toast(on ? 'Enabled.' : 'Disabled.'); await viewTracks(); }
+      else if (b.dataset.te) trackForm(tracksCache.find((x) => x.id === b.dataset.te));
+      else if (b.dataset.td && confirm('Ye track permanently delete karein?')) { await F.deleteDoc(Dp(P.qalivo, QCOL.tracks, b.dataset.td)); toast('Deleted.'); await viewTracks(); }
+    } catch (err) { fail(err); b.disabled = false; }
+  };
+}
+function trackForm(t) {
+  const v = t || { active: true, category: catOptions()[0][0] };
+  const opts = catOptions(); if (v.category && !opts.some(([k]) => k === v.category)) opts.push([v.category, v.category]);
+  openDlg(dlgForm(t ? 'Edit track' : 'New track', [
+    fld('id', 'Track ID', t ? t.id : '', { ro: !!t, ph: 'naat_001 (khaali = auto)', hint: t ? 'Badli nahi ja sakti (Favorites isi ID se bante hain).' : 'Stable rakho, jaise naat_001.' }),
+    fld('title', 'Audio title', v.title || '', { req: true }),
+    fld('artist', 'Artist', v.artist || ''),
+    fld('category', 'Category', v.category, { opts }),
+    upField('audioUrl', 'Audio (URL ya mp3 upload)', v.audioUrl || '', 'audio', 'qalivo', 'admin_uploads/audio'),
+    fld('githubRawUrl', 'GitHub raw URL (optional)', v.githubRawUrl || '', { full: true }),
+    fld('driveLink', 'Google Drive link (optional)', v.driveLink || '', { full: true }),
+    fld('driveFileId', 'Drive file ID (optional)', v.driveFileId || ''),
+    upField('thumbnailUrl', 'Thumbnail (URL ya upload)', v.thumbnailUrl || '', 'image', 'qalivo', 'admin_uploads/thumbnails'),
+    `<label class="f"><span>Active (app mein dikhe)</span><input type="checkbox" name="active" ${v.active !== false && (!v.status || v.status === 'approved') ? 'checked' : ''}></label>`,
+  ].join('')), (d) => {
+    wireUploads(d);
+    $('#df', d).onsubmit = async (e) => {
+      e.preventDefault(); const f = formData(e.target);
+      if (!f.title) return toast('Title zaroori hai.', true);
+      if (!SRC_FIELDS.some((k) => f[k])) return toast('Kam se kam ek audio source chahiye (Audio URL / GitHub / Drive).', true);
+      for (const k of ['audioUrl', 'githubRawUrl', 'driveLink', 'thumbnailUrl']) if (f[k] && !httpUrl(f[k])) return toast(k + ' http(s):// se shuru hona chahiye.', true);
+      if (f.driveFileId && !/^[A-Za-z0-9_-]{10,}$/.test(f.driveFileId)) return toast('Drive file ID galat lag raha hai.', true);
+      if (!t && f.id && !/^[A-Za-z0-9_-]{2,60}$/.test(f.id)) return toast('Track ID: 2–60 letters/numbers/_/-', true);
+      const on = e.target.active.checked, btn = e.target.querySelector('.primary'); btn.disabled = true;
+      const data = { title: f.title, artist: f.artist, category: f.category, audioUrl: f.audioUrl, githubRawUrl: f.githubRawUrl, driveLink: f.driveLink,
+        driveFileId: f.driveFileId, thumbnailUrl: f.thumbnailUrl, active: on, status: on ? 'approved' : 'disabled', updatedAt: F.serverTimestamp() };
+      try {
+        if (t) await F.updateDoc(Dp(P.qalivo, QCOL.tracks, t.id), data);
+        else if (f.id) {
+          if ((await F.getDoc(Dp(P.qalivo, QCOL.tracks, f.id))).exists()) { btn.disabled = false; return toast('Ye Track ID pehle se hai — overwrite nahi kiya.', true); }
+          await F.setDoc(Dp(P.qalivo, QCOL.tracks, f.id), { ...data, createdAt: F.serverTimestamp() });
+        } else await F.addDoc(Cp(P.qalivo, QCOL.tracks), { ...data, createdAt: F.serverTimestamp() });
+        closeDlg(); toast('Saved.'); await viewTracks();
+      } catch (err) { fail(err); btn.disabled = false; }
+    };
+  });
+}
+function exportTracks() {
+  const audios = {};
+  for (const t of tracksCache.filter(isActive)) {
+    const o = { title: t.title || '', artist: t.artist || '', category: t.category || '', status: 'approved' };
+    for (const k of SRC_FIELDS) if (t[k]) o[k] = t[k];
+    audios[t.id] = o;
+  }
+  const json = JSON.stringify({ audios }, null, 2);
+  openDlg(`<h2>Export — qalivo-audio.json</h2><p class="muted" style="font-size:13px">Sirf <strong>active</strong> tracks (${Object.keys(audios).length}). Ye wahi format hai jo QALIVO v1.3 app GitHub se padhta hai: isse GitHub ki <code>qalivo-audio.json</code> mein paste karo — APK badalne ki zaroorat nahi.</p>
+    <textarea class="code" readonly id="exj">${esc(json)}</textarea>
+    <div class="row" style="margin-top:12px"><button class="primary" id="excp">Copy</button><button id="exdl">Download</button><button data-close>Close</button></div>`, () => {
+    $('#excp').onclick = () => copyText(json);
+    $('#exdl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = 'qalivo-audio.json'; a.click(); URL.revokeObjectURL(a.href); };
+  });
+}
+
+// ===================================================================== BOOT
+(async function boot() {
+  try {
+    await withTimeout(loadFB(), 15000, 'Firebase library load nahi hui (gstatic.com tak internet nahi pahunch raha — VPN/ad-blocker/network check karein).');
+    for (const p of Object.values(P)) initProject(p);   // dono projects alag instances
+    startApp();
+  } catch (e) { $('#boot').textContent = 'Start nahi ho paya: ' + errText(e); console.error(e); }
+})();
+</script>
+</body>
+</html>
+￼Entert.dataset.id), { status: t.dataset.pa, updatedAt: F.serverTimestamp() }); toast('Status: ' + t.dataset.pa); await viewPosts(); }
+      else if (t.dataset.pe) postForm(postsCache.find((p) => p.id === t.dataset.pe));
+      else if (t.dataset.pd && confirm('Ye post permanently delete karein?')) { await F.deleteDoc(Dp(P.mewat, 'posts', t.dataset.pd)); toast('Deleted.'); await viewPosts(); }
+    } catch (err) { fail(err); t.disabled = false; }
+  };
+}
+function postForm(p) {
+  const v = p || { status: 'approved', category: 'news', area: AREAS[0] };
+  openDlg(dlgForm(p ? 'Edit post' : 'New post', [
+    fld('title', 'Title', v.title || '', { req: true, full: true }),
+    fld('description', 'Description', v.description || '', { area: true, rows: 6, full: true, req: true }),
+    fld('category', 'Category', v.category, { opts: CATS }),
+    fld('area', 'Location', v.area, { opts: AREAS.map((a) => [a, a]) }),
+    fld('status', 'Status', v.status, { opts: POST_STATUSES.map((s) => [s, s]) }),
+    upField('imageUrl', 'Image (URL ya upload)', v.imageUrl || '', 'image', 'mewat', 'admin_uploads/posts'),
+  ].join('')), (d) => {
+reUploads(d);
+    $('#df', d).onsubmit = async (e) => {
+      e.preventDefault(); const f = formData(e.target);
+      if (f.title.length < 3) return toast('Title kam se kam 3 characters.', true);
+      if (f.imageUrl && !/^https:\/\/\S+$/.test(f.imageUrl)) return toast('Image URL https:// se shuru hona chahiye.', true);
+      const btn = e.target.querySelector('.primary'); btn.disabled = true;
+      try {
+        const data = { title: f.title, description: f.description, category: f.category, area: f.area, status: f.status, imageUrl: f.imageUrl, updatedAt: F.serverTimestamp() };
+        if (p) await F.updateDoc(Dp(P.mewat, 'posts', p.id), data);
+        else await F.addDoc(Cp(P.mewat, 'posts'), { ...data, appId: MEWAT_APP_ID, userId: P.mewat.user.uid, userName: 'Admin', userPhoto: '', createdAt: F.serverTimestamp() });
+        closeDlg(); toast('Saved.'); await viewPosts();
+      } catch (err) { fail(err); btn.disabled = false; }
+    };
+  });
+}
+
+// ===================================================================== GENERIC DOCUMENT MANAGER (apps, appFields, qalivo_config)
+async function viewGeneric(p, colName, title, hint) {
+  const items = await listCol(p, colName, 300);
+  const v = $('#view');
+  v.innerHTML = `<div class="bar"><button class="primary" id="gadd">+ Add document</button><span class="muted">${items.length} documents · <code>${esc(colName)}</code></span></div>
+    <p class="muted" style="font-size:13px;margin-top:-4px">${esc(hint)}</p><div id="glist"></div>`;
+  $('#glist').innerHTML = items.length ? items.map((d) => {
+    const { id, ...rest } = d, js = JSON.stringify(toJ(rest), null, 1);
+    return `<article class="card"><div class="row between"><h3 class="mono">${esc(id)}</h3><div class="row"><button data-ge="${esc(id)}">Edit</button><button class="danger" data-gd="${esc(id)}">Delete</button></div></div>
+      <pre>${esc(js.length > 400 ? js.slice(0, 400) + '\n…' : js)}</pre></article>`;
+  }).join('') : '<div class="empty">Is collection mein abhi koi document nahi.</div>';
+  $('#gadd').onclick = () => genericForm(p, colName, null);
+  $('#glist').onclick = async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.ge) { const d = items.find((x) => x.id === t.dataset.ge); genericForm(p, colName, d); }
+    else if (t.dataset.gd && confirm(`"${t.dataset.gd}" permanently delete karein?`)) {
+      try { await F.deleteDoc(Dp(p, colName, t.dataset.gd)); toast('Deleted.'); await render(); } catch (err) { fail(err); }
+    }
+  };
+}
+function genericForm(p, colName, d) {
+  const { id, ...rest } = d || { id: '' };
+  openDlg(dlgForm(d ? 'Edit ' + id : 'New document in ' + colName, [
+    fld('docId', 'Document ID', id, { ro: !!d, full: true, ph: 'khaali chhodo = auto ID', hint: d ? 'ID badli nahi ja sakti.' : 'Sirf letters, numbers, _ aur -' }),
+    `<label class="f full">JSON (poora document)<textarea class="code" name="json" spellcheck="false">${esc(d ? JSON.stringify(toJ(rest), null, 2) : '{\n  \n}')}</textarea>
+      <span class="hint">Date ke liye: {"__timestamp": "2026-12-03T10:00:00Z"}. Save par ye document poori tarah replace hota hai.</span></label>`,
+  ].join(''), 'Save'), (dlg) => {
+    $('#df', dlg).onsubmit = async (e) => {
+      e.preventDefault(); const f = formData(e.target); let obj;
+      try { obj = JSON.parse(f.json); if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('JSON ek object hona chahiye { ... }'); }
+      catch (err) { return toast('JSON galat hai: ' + err.message, true); }
+      if (!d && f.docId && !/^[A-Za-z0-9_-]{1,100}$/.test(f.docId)) return toast('ID mein sirf letters, numbers, _ aur - allowed.', true);
+      const btn = e.target.querySelector('.primary'); btn.disabled = true;
+      try {
+        const data = fromJ(obj);
+        if (d) await F.setDoc(Dp(p, colName, d.id), data);
+        else if (f.docId) {
+          if ((await F.getDoc(Dp(p, colName, f.docId))).exists()) { btn.disabled = false; return toast('Is ID ka document pehle se hai — overwrite nahi kiya.', true); }
+          await F.setDoc(Dp(p, colName, f.docId), data);
+        } else await F.addDoc(Cp(p, colName), data);
+        closeDlg(); toast('Saved.'); await render();
+      } catch (err) { fail(err); btn.disabled = false; }
+    };
+  });
+}
+
+// ===================================================================== QALIVO — CATEGORIES
+const QCOL = { tracks: 'qalivo_tracks', cats: 'qalivo_categories' };
+async function qcats() {
+  const l = await listCol(P.qalivo, QCOL.cats, 100);
+  return l.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+}
+async function viewQCats() {
+  const items = await qcats(), v = $('#view');
+  v.innerHTML = `<div class="bar"><button class="primary" id="cadd">+ Add category</button>
+    ${items.length ? '' : '<button id="cdef">Add default (hamd, naat, quran)</button>'}<span class="muted">${items.length} categories</span></div><div id="clist"></div>`;
+  $('#clist').innerHTML = items.length ? items.map((c) => `<article class="card row between"><div><h3>${esc(c.name || c.id)} <span class="mono muted">(${esc(c.id)})</span></h3>
+    <span class="muted" style="font-size:13px">order ${esc(c.order ?? 0)}</span></div>
+    <div class="row"><span class="pill ${c.active === false ? 'off' : 'on'}">${c.active === false ? 'inactive' : 'active'}</span>
+    <button data-ce="${esc(c.id)}">Edit</button><button class="danger" data-cd="${esc(c.id)}">Delete</button></div></article>`).join('')
+    : '<div class="empty">Koi category nahi. App ke liye hamd / naat / quran ke key use hote hain.</div>';
+  $('#cadd').onclick = () => qcatForm(null);
+  if ($('#cdef')) $('#cdef').onclick = async () => {
+    try { for (const [k, n, o] of DEFAULT_QCATS) { if (!(await F.getDoc(Dp(P.qalivo, QCOL.cats, k))).exists()) await F.setDoc(Dp(P.qalivo, QCOL.cats, k), { name: n, order: o, active: true, updatedAt: F.serverTimestamp() }); } toast('Default categories bani.'); await render(); }
+    catch (err) { fail(err); }
+  };
+  $('#clist').onclick = async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.ce) qcatForm(items.find((c) => c.id === t.dataset.ce));
+    else if (t.dataset.cd && confirm('Category delete karein? (Is category ke tracks delete nahi hote.)')) {
+      try { await F.deleteDoc(Dp(P.qalivo, QCOL.cats, t.dataset.cd)); toast('Deleted.'); await render(); } catch (err) { fail(err); }
+    }
+  };
+}
+function qcatForm(c) {
+  openDlg(dlgForm(c ? 'Edit category' : 'New category', [
+    fld('key', 'Key (ID)', c ? c.id : '', { ro: !!c, req: true, ph: 'naat', hint: 'Chhote letters/numbers/_ — ye track ki category value banti hai. Baad mein badli nahi jaati.' }),
+    fld('name', 'Name', c ? c.name || '' : '', { req: true }),
+    fld('order', 'Order', c ? c.order ?? 0 : 0, { type: 'number' }),
+    `<label class="f"><span>Active</span><input type="checkbox" name="active" ${!c || c.active !== false ? 'checked' : ''}></label>`,
+  ].join('')), (d) => {
+    $('#df', d).onsubmit = async (e) => {
+      e.preventDefault(); const f = formData(e.target), key = c ? c.id : f.key.toLowerCase();
+      if (!/^[a-z0-9_-]{2,40}$/.test(key)) return toast('Key: 2–40 chhote letters/numbers/_/-', true);
+      const btn = e.target.querySelector('.primary'); btn.disabled = true;
+      try {
+        if (!c && (await F.getDoc(Dp(P.qalivo, QCOL.cats, key))).exists()) { btn.disabled = false; return toast('Ye key pehle se hai.', true); }
+        await F.setDoc(Dp(P.qalivo, QCOL.cats, key), { name: f.name, order: Number(f.order) || 0, active: e.target.active.checked, updatedAt: F.serverTimestamp() }, { merge: true });
+        closeDlg(); toast('Saved.'); await render();
+      } catch (err) { fail(err); btn.disabled = false; }
+    };
